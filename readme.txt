@@ -2,8 +2,8 @@
 Contributors: sudar 
 Tags: email, wpmu, wordpress-mu, log
 Requires at least: 2.8
-Tested up to: 2.9
-Stable tag: 0.4
+Tested up to: 3.3
+Stable tag: 0.5
 
 Logs every email sent through WordPress. Compatiable with WPMU too.
 
@@ -33,9 +33,23 @@ The pot file is available with the Plugin. If you are willing to do translation 
 
 ### Support
 
-Support for the Plugin is available from the [Plugin's home page][1]. If you have any questions or suggestions, do leave a comment there.
+Support for the Plugin is available from the [Plugin's home page][1]. If you have any questions or suggestions, do leave a comment there or contact me in [twitter][2].
+
+### Stay updated
+
+I would be posting updates about this Plugin in my [blog][3] and in [Twitter][2]. If you want to be informed when new version of this Plugin is released, then you can either subscribe to this [blog's RSS feed][4] or [follow me in Twitter][2].
+
+### Links
+
+*   [Plugin home page][1]
+*   [Author's Blog][3]
+*   [Other Plugins by the author][5]
 
  [1]: http://sudarmuthu.com/wordpress/email-log
+ [2]: http://twitter.com/sudarmuthu
+ [3]: http://sudarmuthu.com/blog
+ [4]: http://sudarmuthu.com/feed
+ [5]: http://sudarmuthu.com/wordpress
 
 == Installation ==
 
@@ -49,7 +63,7 @@ Extract the zip file and drop the contents in the wp-content/plugins/ directory 
 == Screenshots ==
 1. The following screenshot shows how the logged emails will be displayed
 
-2. This screenshot shows how the email logs could be filtered or sorted.
+2.ï¿½This screenshot shows how the email logs could be filtered or sorted.
 
 3. This one shows how the email logs could be deleted
 
@@ -70,6 +84,10 @@ Extract the zip file and drop the contents in the wp-content/plugins/ directory 
 ###v0.4 (2010-01-02)
 
 *   Added german translation (Thanks Frank)
+
+###v0.5 (2012-01-01)
+
+*   Fixed a deprecation notice
 
 ==Readme Generator== 
 
