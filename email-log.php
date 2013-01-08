@@ -1,11 +1,11 @@
 <?php
-/**
+/*
 Plugin Name: Email Log
 Plugin URI: http://sudarmuthu.com/wordpress/email-log
 Description: Logs every email sent through WordPress. Compatiable with WPMU too.
 Donate Link: http://sudarmuthu.com/if-you-wanna-thank-me
 Author: Sudar
-Version: 0.8.1
+Version: 0.9.1
 Author URI: http://sudarmuthu.com/
 Text Domain: email-log
 
@@ -28,6 +28,11 @@ Text Domain: email-log
                   - Added Dutch translations
 2012-07-23 - v0.8.1 - (Dev time: 0.5 hour) 
                   - Reworded most error messages and fixed lot of typos
+2013-01-08 - v0.9 - (Dev time: 1 hour) 
+                  - Use blog date/time for send date instead of server time
+                  - Handle cases where the headers send is an array
+2013-01-08 - v0.9.1 - (Dev time: 0.5 hour) 
+                  - Moved the menu under tools (Thanks samuelaguilera)
 
 */
 /*  Copyright 2009  Sudar Muthu  (email : sudar@sudarmuthu.com)
@@ -93,7 +98,7 @@ class EmailLog {
      */
     function register_settings_page() {
         //Save the handle to your admin page - you'll need it to create a WP_Screen object
-        $this->admin_page = add_options_page( __('Email Log', 'email-log'), __('Email Log', 'email-log'), 'manage_options', 'email-log', array(&$this, 'settings_page') );
+        $this->admin_page = add_submenu_page( 'tools.php', __('Email Log', 'email-log'), __('Email Log', 'email-log'), 'manage_options', 'email-log', array(&$this, 'settings_page') );
 
 		add_action("load-{$this->admin_page}",array(&$this,'create_settings_panel'));
     }
@@ -171,7 +176,7 @@ class EmailLog {
      */
     function add_action_links( $links ) {
         // Add a link to this plugin's settings page
-        $settings_link = '<a href="options-general.php?page=email-log">' . __("Settings", 'email-log') . '</a>';
+        $settings_link = '<a href="tools.php?page=email-log">' . __("Log", 'email-log') . '</a>';
         array_unshift( $links, $settings_link );
         return $links;
     }
@@ -194,7 +199,7 @@ class EmailLog {
         global $text_direction;
 
         $base_name = plugin_basename('email-log');
-        $base_page = 'admin.php?page='.$base_name;
+        $base_page = 'tools.php?page='.$base_name;
 
         $email_log_page            = intval($this->array_get($_GET, 'emaillog_page'));
         $emaillogs_filterid        = trim(addslashes($this->array_get($_GET, 'id')));
@@ -626,11 +631,12 @@ jQuery('document').ready(function() {
 
         // Log into the database
         $wpdb->insert($this->table_name, array(
-                'to_email' => $mail_info['to'],
+                'to_email' => is_array($mail_info['to']) ? $mail_info['to'][0] : $mail_info['to'],
                 'subject' => $mail_info['subject'],
                 'message' => $mail_info['message'],
-                'headers' => $mail_info['headers'],
-                'attachments' => $attachment_present
+                'headers' => is_array($mail_info['headers']) ? implode("\r\n", $mail_info['headers']) : $mail_info['headers'],
+                'attachments' => $attachment_present,
+                'sent_date' => current_time('mysql')
         ));
 
         // return unmodifiyed array
