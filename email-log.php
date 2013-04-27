@@ -5,9 +5,10 @@ Plugin URI: http://sudarmuthu.com/wordpress/email-log
 Description: Logs every email sent through WordPress. Compatible with WPMU too.
 Donate Link: http://sudarmuthu.com/if-you-wanna-thank-me
 Author: Sudar
-Version: 0.9.2
+Version: 1.1
 Author URI: http://sudarmuthu.com/
 Text Domain: email-log
+Domain Path: languages/
 
 === RELEASE NOTES ===
 2009-10-08 - v0.1 - Initial Release
@@ -35,7 +36,12 @@ Text Domain: email-log
                   - Moved the menu under tools (Thanks samuelaguilera)
 2013-03-14 - v0.9.2 - (Dev time: 0.5 hour) 
                   - Added support for filters which can be used while logging emails
-
+2013-04-01 - v0.9.3 - (Dev time: 0.5 hour) 
+                  - Moved table name into a separate constants file
+2013-04-17 - v1.0 - (Dev time: 0.5 hour) 
+                  - Added support for buying pro addons
+2013-04-27 - v1.1 - (Dev time: 0.5 hour) 
+                  - Added more documentation
 */
 /*  Copyright 2009  Sudar Muthu  (email : sudar@sudarmuthu.com)
 
@@ -53,30 +59,26 @@ Text Domain: email-log
     Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
-global $wpdb;
-global $smel_table_name;
-$smel_table_name = $wpdb->prefix . "email_log";
-
-// TODO - Should find some way to get away with these global variables.
-global $smel_db_version;
-$smel_db_version = "0.1";
-
+/**
+ * The main Plugin class
+ */
 class EmailLog {
 
-    private $table_name ;    /* Database table name */
-    private $db_version ;    /* Database version */
 	private $admin_page;
 	private $admin_screen;
 
     const FILTER_NAME = 'wp_mail_log';
+
+    const TABLE_NAME = 'email_log';          /* Database table name */
+    const DB_OPTION_NAME = 'email-log-db';   /* Database option name */
+    const DB_VERSION = '0.1';                /* Database version */
+
     /**
      * Initalize the plugin by registering the hooks
      */
     function __construct() {
 
         global $wpdb;
-        global $smel_table_name;
-        global $smel_db_version;
 
         // Load localization domain
         $this->translations = dirname(plugin_basename(__FILE__)) . '/languages/' ;
@@ -84,6 +86,7 @@ class EmailLog {
 
         // Register hooks
         add_action( 'admin_menu', array(&$this, 'register_settings_page') );
+        add_filter( 'plugin_row_meta', array( &$this, 'add_plugin_links' ), 10, 2 );  
 
         // Register Filter
         add_filter('wp_mail', array(&$this, 'log_email'));
@@ -92,9 +95,20 @@ class EmailLog {
         $plugin = plugin_basename(__FILE__);
         add_filter("plugin_action_links_$plugin", array(&$this, 'add_action_links'));
 
-        // Initialize Variables
-        $this->table_name = $smel_table_name;
-        $this->db_version = $smel_db_version;
+        $this->table_name = $wpdb->prefix . self::TABLE_NAME;
+    }
+
+    /**
+     * Adds additional links in the Plugin listing. Based on http://zourbuth.com/archives/751/creating-additional-wordpress-plugin-links-row-meta/
+     */
+    function add_plugin_links($links, $file) {
+        $plugin = plugin_basename(__FILE__);
+
+        if ($file == $plugin) // only for this plugin
+            return array_merge( $links, 
+            array( '<a href="http://sudarmuthu.com/out/buy-email-log-forward-email-addon" target="_blank">' . __('Buy Addons', 'email-log') . '</a>' )
+        );
+        return $links;
     }
 
     /**
@@ -196,7 +210,8 @@ class EmailLog {
     /**
      * Dipslay the Settings page
      *
-     * Some parts of this function is based on the wp-rattings Plugin http://wordpress.org/extend/plugins/email-log/
+     * Some parts of this function is based on the wp-rattings Plugin 
+     * TODO: Rewrite this using this technique http://wp.smashingmagazine.com/2011/11/03/native-admin-tables-wordpress/
      */
     function settings_page() {
         global $wpdb;
@@ -614,6 +629,12 @@ jQuery('document').ready(function() {
 		</table>
 	</div>
 		</form>
+<?php 
+        echo '<h3>', __('Pro Addon', 'email-log'), '</h3>';
+        echo '<p>';
+        _e('You can <a href = "http://sudarmuthu.com/out/buy-email-log-forward-email-addon">buy the Forward email pro addon</a>, which allows you to send a copy of all the emails send from WordPress, to another email address. The addon allows you to choose whether you want to forward through to, cc or bcc fields. This can be extremely useful when you want to debug by analyzing the emails that are sent from WordPress. The cost of the addon is $15.', 'email-log');
+        echo '</p>';
+?>
 </div>
 <?php
         // Display credits in Footer
@@ -663,42 +684,45 @@ jQuery('document').ready(function() {
 }
 
 /**
- * Create database table when the Plugin is installed for the first time
- *
- * @global object $wpdb
- * @global string $smel_table_name Table Name
- * @global string $smel_db_version DB Version
+ * Helper class to create and maintain tables
  */
-function smel_on_install() {
+class EmailLogInit {
 
-   global $wpdb;
-   global $smel_table_name;
-   global $smel_db_version;
+    /**
+     * Create database table when the Plugin is installed for the first time
+     *
+     * @global object $wpdb
+     * @global string $smel_table_name Table Name
+     */
+    function on_activate() {
 
-   if($wpdb->get_var("show tables like '{$smel_table_name}'") != $smel_table_name) {
+        global $wpdb;
+        $table_name = $wpdb->prefix . EmailLog::TABLE_NAME;
 
-      $sql = "CREATE TABLE " . $smel_table_name . " (
-          id mediumint(9) NOT NULL AUTO_INCREMENT,
-          to_email VARCHAR(100) NOT NULL,
-          subject VARCHAR(250) NOT NULL,
-          message TEXT NOT NULL,
-          headers TEXT NOT NULL,
-          attachments TEXT NOT NULL,
-          sent_date timestamp NOT NULL,
-          PRIMARY KEY  (id)
-        );";
+        if($wpdb->get_var("show tables like '{$table_name}'") != $table_name) {
 
-      require_once(ABSPATH . 'wp-admin/upgrade-functions.php');
-      dbDelta($sql);
+            $sql = "CREATE TABLE " . $table_name . " (
+                id mediumint(9) NOT NULL AUTO_INCREMENT,
+                to_email VARCHAR(100) NOT NULL,
+                subject VARCHAR(250) NOT NULL,
+                message TEXT NOT NULL,
+                headers TEXT NOT NULL,
+                attachments TEXT NOT NULL,
+                sent_date timestamp NOT NULL,
+                PRIMARY KEY  (id)
+            );";
 
-      add_option("email-log-db", $smel_db_version);
-   }
+            require_once(ABSPATH . 'wp-admin/upgrade-functions.php');
+            dbDelta($sql);
+
+            add_option(EmailLog::DB_OPTION_NAME, EmailLog::DB_VERSION);
+        }
+    }
 }
 
-// When installed
-register_activation_hook(__FILE__, 'smel_on_install');
+// When the Plugin installed
+register_activation_hook(__FILE__, array('EmailLogInit', 'on_activate'));
 
 // Start this plugin once all other plugins are fully loaded
 add_action( 'init', 'EmailLog' ); function EmailLog() { global $EmailLog; $EmailLog = new EmailLog(); }
-
 ?>
