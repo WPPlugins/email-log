@@ -23,6 +23,51 @@ class Email_Log_List_Table extends WP_List_Table {
             'ajax'      => false        //does this table support ajax?
         ) );
     }
+
+
+	/**
+	 * Add extra markup in the toolbars before or after the list
+	 * @param string $which, helps you decide if you add the markup after (bottom) or before (top) the list
+	 */
+	function extra_tablenav( $which ) {
+		if ( $which == "top" ){
+			//The code that goes before the table is here
+            echo '<span id = "el-pro-msg">';
+            _e('More fields are available in Pro addon. ', 'email-log');
+            echo '<a href = "http://sudarmuthu.com/out/buy-email-log-more-fields-addon" style = "color:red">';
+            _e('Buy Now', 'email-log');
+            echo '</a>';
+            echo '</span>';
+		}
+
+		if ( $which == "bottom" ){
+			//The code that goes after the table is there
+            echo '<p>&nbsp;</p>';
+            echo '<p>&nbsp;</p>';
+
+            echo '<p>';
+            _e('The following are the list of pro addons that are currently available for purchase.', 'email-log');
+            echo '</p>';
+
+            echo '<ul style="list-style:disc; padding-left:35px">';
+
+            echo '<li>';
+            echo '<strong>', __('Email Log - Forward Email', 'email-log'), '</strong>', ' - ';
+            echo __('This addon allows you to send a copy of all emails send from WordPress to another email address', 'email-log');
+            echo ' <a href = "http://sudarmuthu.com/wordpress/email-log/pro-addons#forward-email-addon">', __('More Info', 'email-log'), '</a>.';
+            echo ' <a href = "http://sudarmuthu.com/out/buy-email-log-forward-email-addon">', __('Buy now', 'email-log'), '</a>';
+            echo '</li>';
+
+            echo '<li>';
+            echo '<strong>', __('Email Log - More fields', 'email-log'), '</strong>', ' - ';
+            echo __('Adds more fields (From, CC, BCC, Reply To, Attachment) to the logs page.', 'email-log');
+            echo ' <a href = "http://sudarmuthu.com/wordpress/email-log/pro-addons#more-fields-addon">', __('More Info', 'email-log'), '</a>.';
+            echo ' <a href = "http://sudarmuthu.com/out/buy-email-log-more-fields-addon">', __('Buy now', 'email-log'), '</a>';
+            echo '</li>';
+
+            echo '</ul>';
+		}
+	}
     
     /** ************************************************************************
      * REQUIRED! This method dictates the table's columns and titles. This should
@@ -44,7 +89,8 @@ class Email_Log_List_Table extends WP_List_Table {
             'to'        => __('To', 'email-log'),
             'subject'   => __('Subject', 'email-log')
         );
-        return $columns;
+
+        return apply_filters( EmailLog::HOOK_LOG_COLUMNS, $columns );
     }
     
     /** ************************************************************************
@@ -91,13 +137,9 @@ class Email_Log_List_Table extends WP_List_Table {
      * @param array $column_name The name/slug of the column to be processed
      * @return string Text or HTML to be placed inside the column <td>
      **************************************************************************/
-    function column_default($item, $column_name){
-        switch($column_name){
-            default:
-                return print_r($item,true); //Show the whole array for troubleshooting purposes
-        }
+    function column_default( $item, $column_name ){
+        do_action( EmailLog::HOOK_LOG_DISPLAY_COLUMNS, $column_name, $item );
     }
-    
         
     /** ************************************************************************
      * Recommended. This is a custom column method and is responsible for what
@@ -119,13 +161,14 @@ class Email_Log_List_Table extends WP_List_Table {
         
         //Build row actions
         $actions = array(
-            'delete' => sprintf( '<a href="?page=%s&action=%s&%s=%s&%s=%s">Delete</a>', 
+            'delete' => sprintf( '<a href="?page=%s&action=%s&%s=%s&%s=%s">%s</a>', 
                                 $_REQUEST['page'], 
                                 'delete', 
                                 $this->_args['singular'],
                                 $item->id,
                                 EmailLog::DELETE_LOG_NONCE_FIELD,
-                                wp_create_nonce( EmailLog::DELETE_LOG_ACTION )
+                                wp_create_nonce( EmailLog::DELETE_LOG_ACTION ),
+                                __( 'Delete', 'email-log' )
                         ),
         );
 
@@ -262,15 +305,15 @@ class Email_Log_List_Table extends WP_List_Table {
         $query = "SELECT * FROM " . $EmailLog->table_name;
 
         if ( isset( $_GET['s'] ) ) {
-            $search_term = $wpdb->escape( $_GET['s'] );
+            $search_term = esc_sql( $_GET['s'] );
 
             $query .= " WHERE to_email LIKE '%$search_term%' OR subject LIKE '%$search_term%' ";
         }
 
         /* -- Ordering parameters -- */
 	    //Parameters that are going to be used to order the result
-	    $orderby = !empty( $_GET["orderby"] ) ? $wpdb->escape( $_GET["orderby"] ) : 'sent_date';
-	    $order = !empty( $_GET["order"] ) ? $wpdb->escape( $_GET["order"] ) : 'DESC';
+	    $orderby = !empty( $_GET["orderby"] ) ? esc_sql( $_GET["orderby"] ) : 'sent_date';
+	    $order = !empty( $_GET["order"] ) ? esc_sql( $_GET["order"] ) : 'DESC';
 
         if(!empty($orderby) & !empty($order)) {
             $query .= ' ORDER BY ' . $orderby . ' ' . $order; 
@@ -280,7 +323,7 @@ class Email_Log_List_Table extends WP_List_Table {
         $total_items = $wpdb->query( $query ); //return the total number of affected rows
 
         //Which page is this?
-        $current_page = !empty( $_GET["paged"] ) ? $wpdb->escape( $_GET["paged"] ) : '';
+        $current_page = !empty( $_GET["paged"] ) ? esc_sql( $_GET["paged"] ) : '';
         //Page Number
         if( empty( $current_page ) || !is_numeric( $current_page ) || $current_page <= 0 ) {
             $current_page = 1; 

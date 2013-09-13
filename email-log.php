@@ -5,7 +5,7 @@ Plugin URI: http://sudarmuthu.com/wordpress/email-log
 Description: Logs every email sent through WordPress. Compatible with WPMU too.
 Donate Link: http://sudarmuthu.com/if-you-wanna-thank-me
 Author: Sudar
-Version: 1.5.1
+Version: 1.5.2
 Author URI: http://sudarmuthu.com/
 Text Domain: email-log
 Domain Path: languages/
@@ -48,6 +48,9 @@ Domain Path: languages/
                   - Correct the upgrade file include path. Issue #7
                   - Fix undfined notice error. Issue #8
                   - Update screenshots. Issue #6
+2013-09-13 - v1.5.2 - (Dev time: 0.5 hours) 
+                  - Add the ability to override the fields displayed in the log page
+                  - Add support for "More Fields" addon
 */
 /*  Copyright 2009  Sudar Muthu  (email : sudar@sudarmuthu.com)
 
@@ -70,17 +73,21 @@ Domain Path: languages/
  */
 class EmailLog {
 
-	private $admin_page;
 	private $admin_screen;
 
-    const FILTER_NAME = 'wp_mail_log';
-    const PAGE_SLUG = 'email-log';
-    const DELETE_LOG_NONCE_FIELD = 'sm-delete-email-log-nonce';
-    const DELETE_LOG_ACTION = 'sm-delete-email-log';
+    const FILTER_NAME              = 'wp_mail_log';
+    const PAGE_SLUG                = 'email-log';
+    const DELETE_LOG_NONCE_FIELD   = 'sm-delete-email-log-nonce';
+    const DELETE_LOG_ACTION        = 'sm-delete-email-log';
 
-    const TABLE_NAME = 'email_log';          /* Database table name */
-    const DB_OPTION_NAME = 'email-log-db';   /* Database option name */
-    const DB_VERSION = '0.1';                /* Database version */
+    // DB stuff
+    const TABLE_NAME               = 'email_log';          /* Database table name */
+    const DB_OPTION_NAME           = 'email-log-db';       /* Database option name */
+    const DB_VERSION               = '0.1';                /* Database version */
+
+    //hooks
+    const HOOK_LOG_COLUMNS         = 'email_log_manage_log_columns';
+    const HOOK_LOG_DISPLAY_COLUMNS = 'email_log_display_log_columns';
 
     /**
      * Initalize the plugin by registering the hooks
@@ -115,7 +122,7 @@ class EmailLog {
 
         if ($file == $plugin) // only for this plugin
             return array_merge( $links, 
-            array( '<a href="http://sudarmuthu.com/out/buy-email-log-forward-email-addon" target="_blank">' . __('Buy Addons', 'email-log') . '</a>' )
+            array( '<a href="http://sudarmuthu.com/wordpress/email-log/pro-addons" target="_blank">' . __('Buy Addons', 'email-log') . '</a>' )
         );
         return $links;
     }
@@ -282,18 +289,20 @@ class EmailLog {
 
         $attachment_present = (count ($mail_info['attachments']) > 0) ? "true" : "false";
 
+        // return filtered array
+        $mail_info = apply_filters(self::FILTER_NAME, $mail_info);
+
         // Log into the database
         $wpdb->insert($this->table_name, array(
                 'to_email'    => is_array($mail_info['to']) ? $mail_info['to'][0] : $mail_info['to'],
                 'subject'     => $mail_info['subject'],
                 'message'     => $mail_info['message'],
-                'headers'     => is_array($mail_info['headers']) ? implode("\r\n", $mail_info['headers']) : $mail_info['headers'],
+                'headers'     => is_array($mail_info['headers']) ? implode("\n", $mail_info['headers']) : $mail_info['headers'],
                 'attachments' => $attachment_present,
                 'sent_date'   => current_time('mysql')
         ));
 
-        // return filtered array
-        return apply_filters(self::FILTER_NAME, $mail_info);
+        return $mail_info;
     }
 
     /**

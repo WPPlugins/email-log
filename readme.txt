@@ -2,8 +2,8 @@
 Contributors: sudar  
 Tags: email, wpmu, wordpress-mu, log  
 Requires at least: 3.3  
-Tested up to: 3.6  
-Stable tag: 1.5.1  
+Tested up to: 3.6.1  
+Stable tag: 1.5.2  
 
 Logs every email sent through WordPress. Compatible with WPMU too.
 
@@ -21,7 +21,20 @@ In the admin interface, all the logged emails can be delete in bulk or can also 
 
 ### Forward email (Pro addon)
 
-You can [buy the Forward email pro addon](http://sudarmuthu.com/out/buy-email-log-forward-email-addon), which allows you to send a copy of all the emails send from WordPress, to another email address. The addon allows you to choose whether you want to forward through to, cc or bcc fields. This can be extremely useful when you want to debug by analyzing the emails that are sent from WordPress. The cost of the addon is $15.
+You can [buy the Forward email pro addon](http://sudarmuthu.com/wordpress/email-log/pro-addons#forward-email-addon), which allows you to send a copy of all the emails send from WordPress, to another email address. The addon allows you to choose whether you want to forward through to, cc or bcc fields. This can be extremely useful when you want to debug by analyzing the emails that are sent from WordPress. The cost of the addon is $15 and you can buy it through [paypal](http://sudarmuthu.com/out/buy-email-log-forward-email-addon).
+
+### More Fields (Pro addon)
+
+You can [buy the More Fields pro addon](http://sudarmuthu.com/wordpress/email-log/pro-addons#more-fields-addon), which shows additional fields in the email log page. The following are the additional fields that are added by this addon.
+
+- From
+- CC
+- BCC
+- Reply To
+- Attachment
+
+The cost of the addon is $15 and you can buy it through [paypal](http://sudarmuthu.com/out/buy-email-log-more-fields-addon).
+
 
 ### Cleaning up db on uninstall
 
@@ -153,6 +166,10 @@ Extract the zip file and drop the contents in the wp-content/plugins/ directory 
 - Correct the upgrade file include path. Issue #7
 - Fix undfined notice error. Issue #8
 - Update screenshots. Issue #6
+
+= v1.5.2 (2013-09-13) - (Dev time: 0.5 hours) = 
+- Add the ability to override the fields displayed in the log page
+- Add support for "More Fields" addon
 
 == Upgrade Notice ==
 
