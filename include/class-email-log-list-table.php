@@ -234,14 +234,11 @@ class Email_Log_List_Table extends WP_List_Table {
         return $actions;
     }
     
-    
-    /** ************************************************************************
-     * Optional. You can handle your bulk actions anywhere or anyhow you prefer.
-     * For this example package, we will handle it in the class to keep things
-     * clean and organized.
+    /**
+     * Handle bulk actions
      * 
      * @see $this->prepare_items()
-     **************************************************************************/
+     */
     function process_bulk_action() {
         global $EmailLog;
         global $wpdb;
@@ -259,9 +256,12 @@ class Email_Log_List_Table extends WP_List_Table {
                     $selected_ids = $ids;
                 }
 
-                $EmailLog->logs_deleted = $wpdb->query( 
-                    $wpdb->prepare( "DELETE FROM $EmailLog->table_name where id IN ( %s )", $selected_ids )
-                );
+                // Can't use wpdb->prepare for the below query. If used it results in this bug
+                // https://github.com/sudar/email-log/issues/13
+
+                $selected_ids = esc_sql( $selected_ids );
+
+                $EmailLog->logs_deleted = $wpdb->query( "DELETE FROM $EmailLog->table_name where id IN ( $selected_ids )" );
             } else {
                 wp_die( 'Cheating, Huh? ');
             }
