@@ -2,10 +2,10 @@
 /**
 Plugin Name: Email Log
 Plugin URI: http://sudarmuthu.com/wordpress/email-log
-Description: Logs every email sent through WordPress. Compatible with WPMU too.
+Description: Logs every email sent through WordPress
 Donate Link: http://sudarmuthu.com/if-you-wanna-thank-me
 Author: Sudar
-Version: 1.6
+Version: 1.6.1
 Author URI: http://sudarmuthu.com/
 Text Domain: email-log
 Domain Path: languages/
@@ -113,7 +113,6 @@ class EmailLog {
         $this->logs_table->prepare_items( $this->get_per_page() );
 ?>
     <div class="wrap">
-        <?php screen_icon(); ?>
         <h2><?php _e('Email Logs', 'email-log');?></h2>
 <?php
         if ( isset( $this->logs_deleted ) && $this->logs_deleted != '' ) {
@@ -259,8 +258,13 @@ class EmailLog {
 
     /**
      * Get the per page option
+     * 
+     * @static
+     * @access public
+     * @return int $per_page Number of logs a user wanted to be displayed in a page
+     *
      */
-    private function get_per_page() {
+    public static function get_per_page() {
         $screen = get_current_screen();
         $option = $screen->get_option('per_page', 'option');
         
