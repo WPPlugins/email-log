@@ -3,7 +3,7 @@ Contributors: sudar
 Tags: email, log, multisite  
 Requires at least: 3.3  
 Tested up to: 4.4  
-Stable tag: 1.8  
+Stable tag: 1.8.1  
 
 Logs every email sent through WordPress. Works with WordPress Multisite as well
 
@@ -121,6 +121,9 @@ wpmandrill plugin has a bug that prevents this plugin from logging the content o
 This Readme file was generated using <a href = 'http://sudarmuthu.com/wordpress/wp-readme'>wp-readme</a>, which generates readme files for WordPress Plugins.
 == Changelog ==
 
+= v1.8.1 (2015-12-27) - (Dev time: 0.5 hour) =
+- Fix: Fixed the "Delete All Logs" issue that was introduced in v1.8
+
 = v1.8 (2015-12-26) - (Dev time: 5 hour) =
 - New: Added filters and actions for addons
 - New: Added Resend Email Addon
@@ -236,6 +239,9 @@ This Readme file was generated using <a href = 'http://sudarmuthu.com/wordpress/
 - Initial Release
 
 == Upgrade Notice ==
+
+= 1.8.1 =
+Fixed issue with "Delete All Logs" action that was introduced in v1.8
 
 = 1.8 =
 Added support for resending emails through addon
