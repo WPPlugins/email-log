@@ -3,7 +3,7 @@ Contributors: sudar
 Tags: email, log, log email, resend email, multisite  
 Requires at least: 4.0  
 Tested up to: 4.8  
-Stable tag: 2.0.0  
+Stable tag: 2.0.1  
 
 Log and view all outgoing emails from WordPress. Works with WordPress Multisite as well.
 
@@ -109,6 +109,11 @@ Meanwhile, I have added a hack to handle this condition in v1.7.3 of my plugin. 
 
 This Readme file was generated using <a href = 'http://sudarmuthu.com/wordpress/wp-readme'>wp-readme</a>, which generates readme files for WordPress Plugins.
 == Changelog ==
+
+= v2.0.1 - (2017-08-04) =
+- Fix: Fixed a JavaScript issue in view logs page.
+- Fix: Fixed a CSS issue in view logs page.
+- Fix: Fixed a race condition between plugin and add-ons.
 
 = v2.0.0 - (2017-08-04) =
 - New: Ability to filter logs by date.
@@ -248,6 +253,9 @@ This Readme file was generated using <a href = 'http://sudarmuthu.com/wordpress/
 - Initial Release
 
 == Upgrade Notice ==
+
+= 2.0.0 =
+Fixed a JavaScript issue that was introduced in v2.0.0
 
 = 2.0.0 =
 Ability to search logs by date. Dropped support to PHP 5.2
