@@ -1,7 +1,6 @@
 <?php namespace EmailLog\Core\UI;
 
 use EmailLog\Core\Loadie;
-use EmailLog\Core\UI\Page\LogListPage;
 
 defined( 'ABSPATH' ) || exit; // Exit if accessed directly.
 
@@ -45,17 +44,6 @@ class UILoader implements Loadie {
 		}
 	}
 
-	public function is_show_dashboard_widget() {
-		$this->components['core_settings'] = new Setting\CoreSetting();
-		$dashboard_status                  = false;
-		$options                           = get_option( 'email-log-core' );
-		if( isset( $options['hide_dashboard_widget'] ) ) {
-			$dashboard_status = $options['hide_dashboard_widget'];
-		}
-
-		return $dashboard_status;
-	}
-
 	/**
 	 * Initialize UI component Objects.
 	 *
@@ -64,12 +52,7 @@ class UILoader implements Loadie {
 	 * @access protected
 	 */
 	protected function initialize_components() {
-		if ( current_user_can( LogListPage::CAPABILITY ) ) {
-			$this->components['admin_ui_enhancer'] = new Component\AdminUIEnhancer();
-			if( ! $this->is_show_dashboard_widget() ) {
-				$this->components['dashboard_widget']  = new Component\DashboardWidget();
-			}
-		}
+		$this->components['admin_ui_enhancer'] = new Component\AdminUIEnhancer();
 	}
 
 	/**
@@ -80,9 +63,8 @@ class UILoader implements Loadie {
 	 * @access protected
 	 */
 	protected function initialize_pages() {
-		$this->pages['log_list_page']    = new Page\LogListPage();
-		$this->pages['settings_page']    = new Page\SettingsPage();
-		$this->pages['addons_page']      = new Page\AddonsPage();
-		$this->pages['system_info_page'] = new Page\SystemInfoPage();
+		$this->pages['log_list_page']   = new Page\LogListPage();
+		$this->pages['addon_list_page'] = new Page\AddonListPage();
+		$this->pages['settings_page']   = new Page\SettingsPage();
 	}
 }

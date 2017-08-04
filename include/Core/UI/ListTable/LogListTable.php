@@ -1,8 +1,5 @@
 <?php namespace EmailLog\Core\UI\ListTable;
 
-use EmailLog\Util;
-use function EmailLog\Util\get_display_format_for_log_time;
-
 if ( ! class_exists( 'WP_List_Table' ) ) {
 	require_once ABSPATH . WPINC . '/class-wp-list-table.php';
 }
@@ -24,9 +21,6 @@ class LogListTable extends \WP_List_Table {
 	 * Set up a constructor that references the parent constructor.
 	 *
 	 * We use the parent reference to set some default configs.
-	 *
-	 * @param \EmailLog\Core\UI\Page\LogListPage $page
-	 * @param mixed                              $args
 	 */
 	public function __construct( $page, $args = array() ) {
 		$this->page = $page;
@@ -50,44 +44,35 @@ class LogListTable extends \WP_List_Table {
 	 */
 	protected function extra_tablenav( $which ) {
 		if ( 'top' == $which ) {
-			/**
-			 * Triggered before the logs list table is displayed.
-			 *
-			 * @since 2.2.5
-			 * @since 2.4.0 Added $total_logs parameter
-			 *
-			 * @param int $total_logs Total number of logs.
-			 */
-			do_action( 'el_before_logs_list_table', $this->get_pagination_arg( 'total_items' ) );
+			// The code that goes before the table is here.
+			echo '<span id = "el-pro-msg">';
+			_e( 'Additional fields are available in Pro add-on. ', 'email-log' );
+			echo '<a href="https://wpemaillog.com/addons/more-fields/?utm_campaign=Upsell&utm_medium=wpadmin&utm_source=inline&utm_content=mf" style="color:red">';
+			_e( 'Buy Now', 'email-log' );
+			echo '</a>';
+			echo '</span>';
 		}
 	}
 
 	/**
 	 * Returns the list of column and title names.
 	 *
-	 * @since 2.3.0 Retrieve Column labels using Utility methods.
-	 * @since 2.3.2 Added `result` column.
-	 * @since 2.4.0 Added `sent_status` column.
 	 * @see WP_List_Table::single_row_columns()
-	 *
-	 * @uses \EmailLog\Util\get_column_label()
 	 *
 	 * @return array An associative array containing column information: 'slugs'=>'Visible Titles'.
 	 */
 	public function get_columns() {
 		$columns = array(
-			'cb' => '<input type="checkbox" />',
+			'cb'        => '<input type="checkbox" />', // Render a checkbox instead of text.
+			'sent_date' => __( 'Sent at', 'email-log' ),
+			'to'        => __( 'To', 'email-log' ),
+			'subject'   => __( 'Subject', 'email-log' ),
 		);
-
-		foreach ( array( 'sent_date', 'result', 'to_email', 'subject' ) as $column ) {
-			$columns[ $column ] = Util\get_column_label( $column );
-		}
 
 		/**
 		 * Filter the email log list table columns.
 		 *
-		 * @since 2.0.0
-		 *
+		 * @since 2.0
 		 * @param array $columns Columns of email log list table.
 		 */
 		return apply_filters( 'el_manage_log_columns', $columns );
@@ -98,16 +83,15 @@ class LogListTable extends \WP_List_Table {
 	 *
 	 * @access protected
 	 *
-	 * @return array<string,array<boolean|string>> An associative array containing all the columns
-	 *                                             that should be sortable: 'slugs'=>array('data_values',bool).
+	 * @return array<string,array<string|boolean>> An associative array containing all the columns
+	 * that should be sortable: 'slugs'=>array('data_values',bool).
 	 */
 	protected function get_sortable_columns() {
 		$sortable_columns = array(
-			'sent_date' => array( 'sent_date', true ), // true means it's already sorted.
-			'to_email'  => array( 'to_email', false ),
-			'subject'   => array( 'subject', false ),
+			'sent_date'   => array( 'sent_date', true ), // true means it's already sorted.
+			'to'          => array( 'to_email', false ),
+			'subject'     => array( 'subject', false ),
 		);
-
 		return $sortable_columns;
 	}
 
@@ -136,18 +120,12 @@ class LogListTable extends \WP_List_Table {
 	 *
 	 * @access protected
 	 *
-	 * @param object $item Current item object.
-	 *
-	 * @return string Markup to be displayed for the column.
+	 * @param  object $item Current item object.
+	 * @return string       Markup to be displayed for the column.
 	 */
 	protected function column_sent_date( $item ) {
 		$email_date = mysql2date(
-			sprintf(
-				/* translators: 1 Date of the log, 2 Time of the log */
-				__( '%1$s @ %2$s', 'email-log' ),
-				get_option( 'date_format', 'F j, Y' ),
-				get_display_format_for_log_time()
-			),
+			sprintf( __( '%s @ %s', 'email-log' ), get_option( 'date_format', 'F j, Y' ), get_option( 'time_format', 'g:i A' ) ),
 			$item->sent_date
 		);
 
@@ -155,10 +133,10 @@ class LogListTable extends \WP_List_Table {
 
 		$content_ajax_url = add_query_arg(
 			array(
-				'action' => 'el-log-list-view-message',
-				'log_id' => $item->id,
-				'width'  => '800',
-				'height' => '550',
+				'action'    => 'el-log-list-view-message',
+				'log_id'    => $item->id,
+				'width'     => '800',
+				'height'    => '550',
 			),
 			'admin-ajax.php'
 		);
@@ -171,7 +149,7 @@ class LogListTable extends \WP_List_Table {
 
 		$delete_url = add_query_arg(
 			array(
-				'page'                   => sanitize_text_field( wp_unslash( $_REQUEST['page'] ?? '')), //phpcs:ignore
+				'page'                   => $_REQUEST['page'],
 				'action'                 => 'el-log-list-delete',
 				$this->_args['singular'] => $item->id,
 			)
@@ -188,8 +166,8 @@ class LogListTable extends \WP_List_Table {
 		 *
 		 * @since 1.8
 		 *
-		 * @param array  $actions List of actions.
-		 * @param object $item    The current log item.
+		 * @param array $actions List of actions.
+		 * @param object $item The current log item.
 		 */
 		$actions = apply_filters( 'el_row_actions', $actions, $item );
 
@@ -206,20 +184,10 @@ class LogListTable extends \WP_List_Table {
 	 * @access protected
 	 *
 	 * @param object $item
-	 *
 	 * @return string
 	 */
-	protected function column_to_email( $item ) {
-		/**
-		 * Filters the `To` field before outputting on the table.
-		 *
-		 * @since 2.3.0
-		 *
-		 * @param string $email `To` field
-		 */
-		$email = apply_filters( 'el_log_list_column_to_email', esc_html( $item->to_email ) );
-
-		return $email;
+	protected function column_to( $item ) {
+		return esc_html( $item->to_email );
 	}
 
 	/**
@@ -228,7 +196,6 @@ class LogListTable extends \WP_List_Table {
 	 * @access protected
 	 *
 	 * @param object $item
-	 *
 	 * @return string
 	 */
 	protected function column_subject( $item ) {
@@ -241,7 +208,6 @@ class LogListTable extends \WP_List_Table {
 	 * @access protected
 	 *
 	 * @param object $item
-	 *
 	 * @return string
 	 */
 	protected function column_cb( $item ) {
@@ -249,40 +215,6 @@ class LogListTable extends \WP_List_Table {
 			'<input type="checkbox" name="%1$s[]" value="%2$s" />',
 			/*$1%s*/ $this->_args['singular'],
 			/*$2%s*/ $item->id
-		);
-	}
-
-	/**
-	 * Markup for Status column.
-	 *
-	 * @since 2.3.2
-	 * @since 2.4.0 Output the error message as tooltip.
-	 *
-	 * @param object $item Email Log item.
-	 *
-	 * @return string Column markup.
-	 */
-	protected function column_result( $item ) {
-		// For older records that does not have value in the result column,
-		// $item->result will be null.
-		if ( is_null( $item->result ) ) {
-			return '';
-		}
-
-		$icon = \EmailLog\Util\get_failure_icon();
-		if ( $item->result ) {
-			$icon = \EmailLog\Util\get_success_icon();
-		}
-
-		if ( ! isset( $item->error_message ) ) {
-			return $icon;
-		}
-
-		return sprintf(
-			'<span class="%3$s" title="%2$s">%1$s</span>',
-			$icon,
-			esc_attr( $item->error_message ),
-			'el-help'
 		);
 	}
 
@@ -299,7 +231,6 @@ class LogListTable extends \WP_List_Table {
 			'el-log-list-delete-all' => __( 'Delete All Logs', 'email-log' ),
 		);
 		$actions = apply_filters( 'el_bulk_actions', $actions );
-
 		return $actions;
 	}
 
@@ -313,8 +244,7 @@ class LogListTable extends \WP_List_Table {
 		$current_page_no = $this->get_pagenum();
 		$per_page        = $this->page->get_per_page();
 
-        //phpcs:ignore as $_GET is processed in fetch_log_items
-		list( $items, $total_items ) = $this->page->get_table_manager()->fetch_log_items( $_GET, $per_page, $current_page_no ); //phpcs:ignore
+		list( $items, $total_items ) = $this->page->get_table_manager()->fetch_log_items( $_GET, $per_page, $current_page_no );
 
 		$this->items = $items;
 
@@ -330,7 +260,7 @@ class LogListTable extends \WP_List_Table {
 	 * Displays default message when no items are found.
 	 */
 	public function no_items() {
-		esc_html_e( 'Your email log is empty', 'email-log' );
+		_e( 'Your email log is empty', 'email-log' );
 	}
 
 	/**
@@ -342,25 +272,24 @@ class LogListTable extends \WP_List_Table {
 	 * @param string $input_id ID attribute value for the search input field.
 	 */
 	public function search_box( $text, $input_id ) {
-        //phpcs:ignore nonce not needed as can be linked to directly
-
 		$input_text_id  = $input_id . '-search-input';
 		$input_date_id  = $input_id . '-search-date-input';
-		$input_date_val = ( ! empty( $_REQUEST['d'] ) ) ? sanitize_text_field( wp_unslash($_REQUEST['d']) ) : ''; //phpcs:ignore
+		$input_date_val = ( ! empty( $_REQUEST['d'] ) ) ? sanitize_text_field( $_REQUEST['d'] ) : '';
 
-		if ( ! empty( $_REQUEST['orderby'] ) ) //phpcs:ignore
-			echo '<input type="hidden" name="orderby" value="' . esc_attr( $_REQUEST['orderby'] ) . '" />'; //phpcs:ignore
-		if ( ! empty( $_REQUEST['order'] ) ) //phpcs:ignore
-			echo '<input type="hidden" name="order" value="' . esc_attr( $_REQUEST['order'] ) . '" />'; //phpcs:ignore
-		if ( ! empty( $_REQUEST['post_mime_type'] ) ) //phpcs:ignore
-			echo '<input type="hidden" name="post_mime_type" value="' . esc_attr( $_REQUEST['post_mime_type'] ) . '" />'; //phpcs:ignore
-		if ( ! empty( $_REQUEST['detached'] ) ) //phpcs:ignore
-			echo '<input type="hidden" name="detached" value="' . esc_attr( $_REQUEST['detached'] ) . '" />'; //phpcs:ignore
+
+		if ( ! empty( $_REQUEST['orderby'] ) )
+			echo '<input type="hidden" name="orderby" value="' . esc_attr( $_REQUEST['orderby'] ) . '" />';
+		if ( ! empty( $_REQUEST['order'] ) )
+			echo '<input type="hidden" name="order" value="' . esc_attr( $_REQUEST['order'] ) . '" />';
+		if ( ! empty( $_REQUEST['post_mime_type'] ) )
+			echo '<input type="hidden" name="post_mime_type" value="' . esc_attr( $_REQUEST['post_mime_type'] ) . '" />';
+		if ( ! empty( $_REQUEST['detached'] ) )
+			echo '<input type="hidden" name="detached" value="' . esc_attr( $_REQUEST['detached'] ) . '" />';
 		?>
 		<p class="search-box">
-			<label class="screen-reader-text" for="<?php echo esc_attr( $input_id ); ?>"><?php echo esc_html($text); ?>:</label>
-			<input type="search" id="<?php echo esc_attr( $input_date_id ); ?>" name="d" value="<?php echo esc_attr( $input_date_val ); ?>" placeholder="<?php esc_html_e( 'Search by date', 'email-log' ); ?>" />
-			<input type="search" id="<?php echo esc_attr( $input_text_id ); ?>" name="s" value="<?php _admin_search_query(); ?>" placeholder="<?php esc_html_e( 'Search by term', 'email-log' ); ?>" />
+			<label class="screen-reader-text" for="<?php echo esc_attr( $input_id ); ?>"><?php echo $text; ?>:</label>
+			<input type="search" id="<?php echo esc_attr( $input_date_id ); ?>" name="d" value="<?php echo $input_date_val; ?>" placeholder="<?php _e( 'Search by date', 'email-log' ); ?>" />
+			<input type="search" id="<?php echo esc_attr( $input_text_id ); ?>" name="s" value="<?php _admin_search_query(); ?>" placeholder="<?php _e( 'Search by term', 'email-log' ); ?>" />
 			<?php submit_button( $text, '', '', false, array( 'id' => 'search-submit' ) ); ?>
 		</p>
 		<?php

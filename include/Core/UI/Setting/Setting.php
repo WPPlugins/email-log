@@ -21,12 +21,11 @@ abstract class Setting {
 	 */
 	public function __construct() {
 		$this->section = new SettingSection();
+		$this->section->fields = $this->get_fields();
+		$this->section->callback = array( $this, 'render' );
+		$this->section->sanitize_callback = array( $this, 'sanitize' );
 
 		$this->initialize();
-
-		$this->section->fields            = $this->get_fields();
-		$this->section->callback          = array( $this, 'render' );
-		$this->section->sanitize_callback = array( $this, 'sanitize' );
 	}
 
 	/**
@@ -51,14 +50,11 @@ abstract class Setting {
 
 	/**
 	 * Get the value stored in the option.
-	 * If no values are found then the default values are returned.
 	 *
-	 * @return array Stored value.
+	 * @return mixed Stored value.
 	 */
 	public function get_value() {
-		$value = get_option( $this->section->option_name );
-
-		return wp_parse_args( $value, $this->section->default_value );
+		return get_option( $this->section->option_name );
 	}
 
 	/**
@@ -73,18 +69,14 @@ abstract class Setting {
 	 *
 	 * @return SettingField[] List of fields for the Setting.
 	 */
-	protected function get_fields() {
-		return $this->build_fields();
-	}
+	abstract protected function get_fields();
 
 	/**
-	 * Render the Settings section.
+	 * Render the Settings.
 	 *
-	 * By default it does nothing.
+	 * @return void
 	 */
-	public function render() {
-		return;
-	}
+	abstract public function render();
 
 	/**
 	 * Sanitize the option values.
@@ -93,47 +85,5 @@ abstract class Setting {
 	 *
 	 * @return mixed Sanitized values.
 	 */
-	public function sanitize( $values ) {
-		if ( ! is_array( $values ) ) {
-			return array();
-		}
-
-		$values           = wp_parse_args( $values, $this->section->default_value );
-		$sanitized_values = array();
-
-		foreach ( $this->section->field_labels as $field_id => $label ) {
-			$callback = array( $this, 'sanitize_' . $field_id );
-
-			if ( is_callable( $callback ) ) {
-				$sanitized_values[ $field_id ] = call_user_func( $callback, $values[ $field_id ] );
-			} else {
-				$sanitized_values[ $field_id ] = $values[ $field_id ];
-			}
-		}
-
-		return $sanitized_values;
-	}
-
-	/**
-	 * Build SettingField objects from field id and labels.
-	 *
-	 * @since 2.1.0
-	 *
-	 * @return \EmailLog\Core\UI\Setting\SettingField[] Built SettingFields.
-	 */
-	protected function build_fields() {
-		$fields = array();
-
-		foreach ( $this->section->field_labels as $field_id => $label ) {
-			$field           = new SettingField();
-			$field->id       = $field_id;
-			$field->title    = $label;
-			$field->args     = array( 'id' => $field_id );
-			$field->callback = array( $this, 'render_' . $field_id . '_settings' );
-
-			$fields[] = $field;
-		}
-
-		return $fields;
-	}
+	abstract public function sanitize( $values );
 }

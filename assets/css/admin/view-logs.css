@@ -8,19 +8,29 @@
 	margin-top: 10px;
 }
 
-.tabs-text-pre {
+.tabs-text-textarea {
 	height: 100%;
 	width: 100%;
 }
 
-#tabs-preview,
-#tabs-text {
+#tabs-1,
+#tabs-2 {
 	height: 335px;
 	overflow: auto;
 }
 
+#view-message-footer {
+	padding: 10px 0 0 0;
+}
+
 #thickbox-footer-close {
-	margin-top: 10px;
+	display: block;
+	height: 20px;
+	text-align: center;
+	text-decoration: none;
+	background: #f1f1f1;
+	padding: 5px 0;
+	color: #c4c4c4;
 }
 
 #thickbox-footer-close:hover {
@@ -30,21 +40,5 @@
 
 #TB_ajaxContent {
 	padding-bottom: 10px !important; /* Override the default Thickbox css values. */
-}
-
-#el-pro-msg {
-	display: inline-block;
-	margin: 7px 0;
-}
-
-.column-result .dashicons {
-	font-size: xx-large;
-}
-
-.column-result .dashicons-yes-alt {
-	color: #00C853;
-}
-
-.column-result .dashicons-dismiss {
-	color: #E53935;
+	overflow: hidden !important; /* Override the default Thickbox css values. */
 }

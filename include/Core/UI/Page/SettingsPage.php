@@ -72,7 +72,6 @@ class SettingsPage extends BasePage {
 		 * SectionSection to the array.
 		 *
 		 * @since 2.0.0
-		 *
 		 * @param \EmailLog\Core\UI\Setting\SettingSection[] List of SettingSections.
 		 */
 		return apply_filters( 'el_setting_sections', array() );
@@ -108,7 +107,7 @@ class SettingsPage extends BasePage {
 	public function render_page() {
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Email Log Settings', 'email-log' ); ?></h1>
+			<h1><?php _e( 'Email Log Settings', 'email-log' ); ?></h1>
 
 			<form method="post" action="options.php">
 				<?php

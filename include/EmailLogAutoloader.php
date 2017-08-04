@@ -1,7 +1,7 @@
 <?php namespace EmailLog;
 
 /**
- * Autoloader for EmailLog, based on the PSR-4 general purpose implementation.
+ * Autoloader for EmailLog, based on the PSR-4 general purpose implemetation.
  *
  * @see http://www.php-fig.org/psr/psr-4/
  *
@@ -48,6 +48,7 @@
  *
  *      <?php
  *      new \Foo\Bar\Qux\QuuxTest;
+ *
  * @since 2.0
  */
 class EmailLogAutoloader {
@@ -128,8 +129,8 @@ class EmailLogAutoloader {
 	 *
 	 * @param string $class The fully-qualified class name.
 	 *
-	 * @return false|string The mapped file name on success, or boolean false on
-	 *                      failure.
+	 * @return string|false The mapped file name on success, or boolean false on
+	 * failure.
 	 */
 	public function load_class( $class ) {
 		// the current namespace prefix
@@ -167,7 +168,7 @@ class EmailLogAutoloader {
 	 * @param string $relative_class The relative class name.
 	 *
 	 * @return false|string Boolean false if no mapped file can be loaded, or the
-	 *                      name of the mapped file that was loaded.
+	 * name of the mapped file that was loaded.
 	 */
 	protected function load_mapped_file( $prefix, $relative_class ) {
 		// are there any base directories for this namespace prefix?

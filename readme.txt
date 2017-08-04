@@ -1,46 +1,37 @@
 === Email Log ===
-Contributors: WebFactory
-Tags: email, log, log email, resend email, email log
-Requires PHP: 5.6
-Requires at least: 4.0
-Tested up to: 6.8
-Stable tag: 2.61
-License: GPLv2 or later
-License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Contributors: sudar  
+Tags: email, log, log email, resend email, multisite  
+Requires at least: 4.0  
+Tested up to: 4.8  
+Stable tag: 2.0.0  
 
-Log and view all outgoing emails from WordPress. Very useful if you have to debug email related problems or have to store sent emails for auditing.
+Log and view all outgoing emails from WordPress. Works with WordPress Multisite as well.
 
 == Description ==
 
-Email Log is a WordPress plugin that allows you to easily log and view all emails that were sent from WordPress.
+Email Log is a WordPress plugin that allows you to easily log and view all emails sent from WordPress.
+This would be very useful for debugging email related problems in your WordPress site or for storing sent emails for auditing purposes.
 
-This would be very useful for debugging email related problems in your WordPress site or for storing sent emails for auditing purposes, especially on ecommerce sites that are setup with either WooCommerce or Easy Digital Downloads.
+You can perform advanced actions like re-sending email, automatically forwarding emails or export logs with our [premium add-ons](https://wpemaillog.com/store/?utm_campaign=Upsell&utm_medium=wporg&utm_source=readme&utm_content=store).
 
-You can perform advanced actions like re-sending email, automatically forwarding emails or export logs with our [premium add-ons](https://wpemaillog.com/store/).
-
-Works with WordPress Multisite as well.
 ### Viewing logged emails
 
 The logged emails will be stored in a separate table and can be viewed from the admin interface.
-
 While viewing the logs, the emails can be filtered or sorted based on the date, email, subject etc.
 
 ### Deleting logged emails
 
 In the admin interface, all the logged emails can be delete in bulk or can also be selectively deleted based on date, email and subject.
 
-If you want to automatically delete the email logs after some days, then you can use the [Auto Delete Logs](https://wpemaillog.com/addons/auto-delete-logs/) add-on.
-
 ### Resend email (Pro addon)
 
-You can [buy the Resend email pro add-on](https://wpemaillog.com/addons/resend-email/),
+You can [buy the Resend email pro add-on](https://wpemaillog.com/addons/resend-email/?utm_campaign=Upsell&utm_medium=wporg&utm_source=readme&utm_content=re),
 which allows you to resend the email directly from the email log.
-
-The add-on allows you to modify the different fields of the email before resending it.
+The add-on allows you to modify the different fields before resending the email.
 
 ### More Fields (Pro addon)
 
-You can [buy the More Fields pro add-on](https://wpemaillog.com/addons/more-fields/),
+You can [buy the More Fields pro add-on](https://wpemaillog.com/addons/more-fields/?utm_campaign=Upsell&utm_medium=wporg&utm_source=readme&utm_content=mf),
 which shows additional fields in the email log page. The following are the additional fields that are added by this addon.
 
 - From
@@ -51,22 +42,41 @@ which shows additional fields in the email log page. The following are the addit
 
 ### Forward email (Pro addon)
 
-You can [buy the Forward email pro add-on](https://wpemaillog.com/addons/more-fields/),
-which allows you to send a copy of all the emails send from WordPress to another email address.
-
+You can [buy the Forward email pro add-on](https://wpemaillog.com/addons/more-fields/?utm_campaign=Upsell&utm_medium=wporg&utm_source=readme&utm_content=fe),
+which allows you to send a copy of all the emails send from WordPress, to another email address.
 The addon allows you to choose whether you want to forward through to, cc or bcc fields.
-
 This can be extremely useful when you want to debug by analyzing the emails that are sent from WordPress.
 
-### Export email logs (Pro addon)
+### Cleaning up db on uninstall
 
-You can buy the [Export Email Logs add-on](https://wpemaillog.com/addons/export-logs/), which allows you to export the email logs as a csv file for further processing or record keeping.
+As [recommended by Ozh][1], the Plugin has an uninstall hook which will clean up the database when the Plugin is uninstalled.
 
+ [1]: http://sudarmuthu.com/blog/2009/10/07/lessons-from-wordpress-plugin-competition.html
 
-### Documentation
+### Development
 
-You can find fully searchable documentation in the [doc section of the Email Log](https://wpemaillog.com/docs/) website.
+The development of the Plugin happens over at [github](http://github.com/sudar/email-log).
+If you want to contribute to the Plugin, [fork the project at github](http://github.com/sudar/email-log) and send me a pull request.
 
+If you are not familiar with either git or Github then refer to this [guide to see how fork and send pull request](http://sudarmuthu.com/blog/contributing-to-project-hosted-in-github).
+
+### Support
+
+- If you have a question about usage of the free plugin or need help to troubleshoot, then post in [WordPress forums](https://wordpress.org/support/plugin/email-log).
+- If you have a question about any of the pro add-ons or have a feature request then post them in the [support section of our site](https://wpemaillog.com/support/?utm_campaign=Upsell&utm_medium=wporg&utm_source=readme&utm_content=support).
+- If you have any development related questions, then post them as [github issues](https://github.com/sudar/email-log/issues)
+
+== Translation ==
+
+The Plugin currently has translations for the following languages.
+
+*   German (Thanks Frank)
+*   Lithuanian (Thanks  Vincent G)
+*   Dutch (Thanks Zjan Preijde)
+
+The pot file is available with the Plugin.
+If you are willing to do translation for the Plugin, use the pot file to create the .po files for your language and let me know.
+I will add it to the Plugin after giving credit to you.
 
 == Installation ==
 
@@ -79,11 +89,8 @@ Extract the zip file and just drop the contents in the wp-content/plugins/ direc
 ### The content of the email is not getting logged when I am using wpmandrill plugin
 
 wpmandrill plugin has a bug that prevents this plugin from logging the content of the email.
-
-More details about the bug is available at https://wordpress.org/support/topic/mandrill-is-changing-the-names-of-args-in-the-filter?replies=1.
-
+More details about the bug is available at http://wordpress.org/support/topic/mandrill-is-changing-the-names-of-args-in-the-filter?replies=1.
 I have asked the author of the plugin to fix it and it might get fixed it the next release.
-
 Meanwhile, I have added a hack to handle this condition in v1.7.3 of my plugin. So if the content is not getting logged, then upgrade to v1.7.3.
 
 == Screenshots ==
@@ -98,116 +105,10 @@ Meanwhile, I have added a hack to handle this condition in v1.7.3 of my plugin. 
 
 5. The above screenshot shows how you can search logged emails by date
 
+== Readme Generator ==
 
+This Readme file was generated using <a href = 'http://sudarmuthu.com/wordpress/wp-readme'>wp-readme</a>, which generates readme files for WordPress Plugins.
 == Changelog ==
-= v2.61 – 2025-09-08 =
-- System info bug fix
-
-= v2.6 – 2025-09-03 =
-- code cleanup and fixes
-
-= v2.5 – 2025-09-03 =
-- WebFactory took over development
-- minor code tweaks
-
-= v2.4.9  =
-- Tweak: Explicitly check the action name and only allow actions based on an allow list.
-
-= v2.4.8 – (2021-11-06) =
-- Fix: Escape the search parameters before rendering them
-
-= v2.4.7 – (2021-10-13) =
-- Fix: Fix the typo that was introduced in v2.4.6
-
-= v2.4.6 – (2021-10-13) =
-- Fix: Enhance how order and order by works.
-- Tweak: Tested upto WordPress 5.8
-
-= v2.4.5 – (2021-04-13) =
-- Fix: Don't override WordPress plugin update in base plugin.
-
-= v2.4.4 – (2021-03-28) =
-- Tweak: Use the jQuery UI that is bundled with WordPress.
-- Tweak: Don't load add-on information from a local json file.
-
-= v2.4.3 – (2020-10-09) =
-- New: Added `el_log_time_display_format` filter to change the email log display time.
-- New: Provide an option for translators to override the email log display time.
-- Tweak: Enhanced the nonce check.
-
-= v2.4.2 – (2020-07-07) =
-- Fix: Fixed issues with email preview tab switcher that occurred in some installations.
-- Tweak: Enhanced the UI for lifetime license activation.
-
-= v2.4.1 – (2020-07-06) =
-- Fix: Added a missing file that broke v2.4.0 release for some installations.
-
-= v2.4.0 – (2020-07-05) =
-- New: Capture the error message when an email fails to be delivered.
-- New: Show seconds in send time.
-- Tweak: Enhance the email preview screen.
-- Tweak: Code enhancements for better maintenance.
-- Fix: Minor CSS alignment issues in addon list page.
-
-= v2.3.2 – (2020-03-03) =
-- New: Added the ability to log BuddyPress emails which don't use wp_mail function.
-- New: Supports PHP 5.6 to PHP 7.4
-- Tweak: Design tweaks for WordPress 5.3
-- Fix: Don't throw a warning if wrong data is passed to wp_mail function.
-- Fix: Bulk Actions that were performed from the bottom dropdown in the Log List page was not working.
-
-= v2.3.1 – (2019-04-11) =
-- Fix: Added a missing file that broke v2.3.1 release for some installations.
-
-= v2.3.0 - (2019-04-11) =
-
-- New: The 'To' and 'Subject' fields now supports text upto 500 characters.
-- New: Store the name of the attachment file if present.
-- New: Store ip address of the request that triggered the email.
-- New: Setting to enable notification when the number of email logs reach a threshold.
-- New: Dashboard Widget - Provide an option to hide Dashboard Widget from all users.
-- Tweak: Dashboard Widget - Add a thousand separator for logs count.
-- Tweak: Improve the preview of HTML emails.
-- Tweak: Enhanced the output of System Info page.
-- Fix: Deleting logs in bulk was not working.
-- Fix: Added compatibility with wp-ses plugin.
-- Fix: Added the ability to deactivate expired license.
-
-= v2.2.5 - (2018-02-22) =
-- Tweak: Show Dashboard Widget only if the user can view email logs.
-
-= v2.2.4 - (2017-11-23) =
-- Tweak: Tweaks to how the license is handled.
-
-= v2.2.3 - (2017-11-09) =
-- Fix: Escaped all the fields while displaying email details in popup.
-
-= v2.2.2 - (2017-11-07) =
-- Tweak: Improved the way nonce checks are performed.
-- Fix: Escaped the email content before showing it in preview.
-
-= v2.2.1 - (2017-11-04) =
-- Tweak: Improved the UX of the view email content screen.
-
-= v2.2.0 - (2017-10-09) =
-- New: Dashboard Widget that display summary about email logs.
-- Tweak: Performance improvements in add-on license code.
-
-= v2.1.0 - (2017-09-21) =
-- New: GUI option to choose the user roles that can access email logs.
-- New: GUI option to delete email log table when the plugin is uninstalled.
-- Tweak: Performance improvements.
-- Tweak: Delete all traces of the plugin from DB if the user chooses to destroy data during uninstall.
-- Fix: Handle cases where there is a quote in front of email address.
-- Fix: Handle cases where array passed to `wp_mail` may not contain all the required fields.
-
-= v2.0.2 - (2017-08-07) =
-- Fix: Renamed include/util directory to correct case. This caused issues in some install.
-
-= v2.0.1 - (2017-08-04) =
-- Fix: Fixed a JavaScript issue in view logs page.
-- Fix: Fixed a CSS issue in view logs page.
-- Fix: Fixed a race condition between plugin and add-ons.
 
 = v2.0.0 - (2017-08-04) =
 - New: Ability to filter logs by date.
@@ -318,7 +219,7 @@ Meanwhile, I have added a hack to handle this condition in v1.7.3 of my plugin. 
 - Reworded most error messages and fixed lot of typos
 
 = v0.8 (2012-07-12) (Dev time: 1 hour) =
-- Fixed undefined notices - https://wordpress.org/support/topic/plugin-email-log-notices-undefined-indices
+- Fixed undefined notices - http://wordpress.org/support/topic/plugin-email-log-notices-undefined-indices
 - Added Dutch translations
 
 = v0.7 (2012-06-23) (Dev time: 1 hour) =
@@ -347,45 +248,6 @@ Meanwhile, I have added a hack to handle this condition in v1.7.3 of my plugin. 
 - Initial Release
 
 == Upgrade Notice ==
-
-= 2.4.6 =
-Tested upto WordPress 5.8
-
-= 2.4.5 =
-Improved admin performance and reduced network calls.
-
-= 2.4.1 =
-Starting v2.4.0 the plugin now captures the error message when an email fails to be delivered.
-
-= 2.4.0 =
-Starting v2.4.0 the plugin now captures the error message when an email fails to be delivered.
-
-= 2.3.0 =
-The 'To' and 'Subject' fields now supports text upto 500 characters.
-
-= 2.2.5 =
-Hide Dashboard Widget for users who can't view email logs.
-
-= 2.2.3 =
-Improved the security of the plugin by escaping all the fields before displaying them.
-
-= 2.2.2 =
-Improved the way nonce checks are done. No visible changes from functionality perspective.
-
-= 2.2.1 =
-Improved the UX of the view email content screen.
-
-= 2.2.0 =
-Added a Dashboard Widget that display summary information about email logs.
-
-= 2.1.0 =
-GUI option to choose who can access email logs and performance improvements.
-
-= 2.0.2 =
-Fixed the case of the Util directory. This caused issues in some install.
-
-= 2.0.1 =
-Fixed a JavaScript issue that was introduced in v2.0.0
 
 = 2.0.0 =
 Ability to search logs by date. Dropped support to PHP 5.2
