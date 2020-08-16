@@ -3,8 +3,8 @@ Contributors: sudar
 Tags: email, log, log email, resend email, multisite  
 Requires PHP: 5.6  
 Requires at least: 4.0  
-Tested up to: 5.4  
-Stable tag: 2.4.1  
+Tested up to: 5.5  
+Stable tag: 2.4.2  
 
 Log and view all outgoing emails from WordPress. Works with WordPress Multisite as well.
 
@@ -131,6 +131,10 @@ Meanwhile, I have added a hack to handle this condition in v1.7.3 of my plugin. 
 
 This Readme file was generated using <a href = 'http://sudarmuthu.com/wordpress/wp-readme'>wp-readme</a>, which generates readme files for WordPress Plugins.
 == Changelog ==
+
+= v2.4.2 – (2020-07-07) =
+- Fix: Fixed issues with email preview tab switcher that occurred in some installations.
+- Tweak: Enhanced the UI for lifetime license activation.
 
 = v2.4.1 – (2020-07-06) =
 - Fix: Added a missing file that broke v2.4.0 release for some installations.
