@@ -3,6 +3,7 @@
 /**
  * Handle installation and db table creation.
  */
+
 use EmailLog\Core\Loadie;
 use EmailLog\Util;
 
@@ -103,7 +104,7 @@ class TableManager implements Loadie {
 		global $wpdb;
 
 		$table_name = $this->get_log_table_name();
-		$wpdb->insert( $table_name, $data );
+		$wpdb->insert( $table_name, $data ); //phpcs:ignore
 	}
 
 	/**
@@ -121,7 +122,7 @@ class TableManager implements Loadie {
 		// Can't use wpdb->prepare for the below query. If used it results in this bug // https://github.com/sudar/email-log/issues/13.
 		$ids = esc_sql( $ids );
 
-		return $wpdb->query( "DELETE FROM {$table_name} where id IN ( {$ids} )" ); //@codingStandardsIgnoreLine
+		return $wpdb->query( "DELETE FROM {$table_name} where id IN ( {$ids} )" ); //phpcs:ignore
 	}
 
 	/**
@@ -148,8 +149,7 @@ class TableManager implements Loadie {
 		global $wpdb;
 		$table_name = $this->get_log_table_name();
 
-		$query              = $wpdb->prepare( "DELETE FROM {$table_name} WHERE sent_date < DATE_SUB( CURDATE(), INTERVAL %d DAY )", $interval_in_days );
-		$deleted_rows_count = $wpdb->query( $query );
+		$deleted_rows_count = $wpdb->query( $wpdb->prepare( "DELETE FROM {$table_name} WHERE sent_date < DATE_SUB( CURDATE(), INTERVAL %d DAY )", $interval_in_days ) ); //phpcs:ignore
 
 		return $deleted_rows_count;
 	}
@@ -198,7 +198,7 @@ class TableManager implements Loadie {
 	 * @since 2.3.0 Implemented Advanced Search. Search queries could look like the following.
 	 *              Example:
 	 *              id: 2
-	 *              to: sudar@sudarmuthu.com
+	 *              to: test@test.com
 	 *
 	 * @param array $request         Request object.
 	 * @param int   $per_page        Entries per page.
@@ -294,16 +294,31 @@ class TableManager implements Loadie {
 		}
 
 		// Ordering parameters.
-		$orderby = ! empty( $request['orderby'] ) ? esc_sql( $request['orderby'] ) : 'sent_date';
-		$order   = ! empty( $request['order'] ) ? esc_sql( $request['order'] ) : 'DESC';
+		$order_by = 'sent_date';
+		$order    = 'DESC';
 
-		if ( ! empty( $orderby ) & ! empty( $order ) ) {
-			$query_cond .= ' ORDER BY ' . $orderby . ' ' . $order;
+		$allowed_order_by = [
+			'sent_date',
+			'to_email',
+			'subject',
+		];
+
+		$sanitized_order_by = ( ! empty( $request['orderby'] ) ) ? sanitize_text_field( $request['orderby'] ) : '';
+		if ( ! empty( $sanitized_order_by ) && in_array( $sanitized_order_by, $allowed_order_by, true ) ) {
+			$order_by = $sanitized_order_by;
+		}
+
+		if ( ! empty( $request['order'] ) && 'asc' === strtolower( sanitize_text_field( $request['order'] ) ) ) {
+			$order = 'ASC';
+		}
+
+		if ( ! empty( $order_by ) & ! empty( $order ) ) {
+			$query_cond .= ' ORDER BY ' . $order_by . ' ' . $order;
 		}
 
 		// Find total number of items.
 		$count_query = $count_query . $query_cond;
-		$total_items = $wpdb->get_var( $count_query );
+		$total_items = $wpdb->get_var( $count_query ); //phpcs:ignore
 
 		// Adjust the query to take pagination into account.
 		if ( ! empty( $current_page_no ) && ! empty( $per_page ) ) {
@@ -313,7 +328,7 @@ class TableManager implements Loadie {
 
 		// Fetch the items.
 		$query = $query . $query_cond;
-		$items = $wpdb->get_results( $query );
+		$items = $wpdb->get_results( $query ); //phpcs:ignore
 
 		return array( $items, $total_items );
 	}
@@ -328,7 +343,7 @@ class TableManager implements Loadie {
 
 		$table_name = $this->get_log_table_name();
 
-		if ( $wpdb->get_var( "show tables like '{$table_name}'" ) != $table_name ) {
+		if ( $wpdb->get_var( "show tables like '{$table_name}'" ) != $table_name ) { //phpcs:ignore
 
 			$sql = $this->get_create_table_query();
 
@@ -347,9 +362,7 @@ class TableManager implements Loadie {
 	public function get_logs_count() {
 		global $wpdb;
 
-		$query = 'SELECT count(*) FROM ' . $this->get_log_table_name();
-
-		return $wpdb->get_var( $query );
+		return $wpdb->get_var( 'SELECT count(*) FROM ' . $this->get_log_table_name() ); //phpcs:ignore
 	}
 
 	/**
@@ -413,7 +426,7 @@ class TableManager implements Loadie {
 
 		$query = $query . $query_cond;
 
-		return absint( $wpdb->get_var( $query ) );
+		return absint( $wpdb->get_var( $query ) ); //phpcs:ignore
 	}
 
 	/**
@@ -433,7 +446,7 @@ class TableManager implements Loadie {
 		global $wpdb;
 		$table_name = $this->get_log_table_name();
 
-		$wpdb->update(
+		$wpdb->update( //phpcs:ignore
 			$table_name,
 			array(
 				'result'        => '0',
@@ -562,7 +575,7 @@ class TableManager implements Loadie {
 
 			$query = $query . $query_cond;
 
-			return $wpdb->get_results( $query );
+			return $wpdb->get_results( $query ); //phpcs:ignore
 		}
 	}
 }

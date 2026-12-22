@@ -1,20 +1,21 @@
 <?php
 /**
  * Plugin Name: Email Log
- * Plugin URI: https://wpemaillog.com
+ * Plugin URI: https://wpemaillog.com/
  * Description: Logs every email sent through WordPress
- * Donate Link: http://sudarmuthu.com/if-you-wanna-thank-me
- * Author: Sudar
- * Version: 2.4.3
- * Author URI: http://sudarmuthu.com/
+ * Author: WebFactory Ltd
+ * Version: 2.65
+ * Author URI: https://www.webfactoryltd.com/
  * Text Domain: email-log
- * Domain Path: languages/
- * === RELEASE NOTES ===
- * Check readme file for full release notes.
+ * License: GPLv2 or later
+ * Requires at least: 4.0
+ * Tested up to: 7.2
+ * Requires PHP: 5.6
  */
 
 /**
- * Copyright 2009  Sudar Muthu  (email : sudar@sudarmuthu.com)
+ * Copyright 2026 WebFactory Ltd
+ *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License, version 2, as
  * published by the Free Software Foundation.
@@ -26,56 +27,86 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA.
  */
-defined( 'ABSPATH' ) || exit; // Exit if accessed directly.
 
-// Include the stub of the old `EmailLog` class, so that old add-ons don't generate a fatal error.
-require_once plugin_dir_path( __FILE__ ) . 'include/compatibility/EmailLog.php';
+defined('ABSPATH') || exit; // Exit if accessed directly.
 
-if ( version_compare( PHP_VERSION, '5.6.0', '<' ) ) {
-	/**
-	 * Version 2.4.0 of the Email Log plugin dropped support for PHP 5.3 to PHP 5.5.
-	 *
-	 * Version 2.0 of the Email Log plugin dropped support for PHP 5.2.
-	 * If you are still struck with PHP 5.2 and can't update, then use v1.9.1 of the plugin.
-	 * But note that some add-ons may not work.
-	 *
-	 * @see   http://sudarmuthu.com/blog/why-i-am-dropping-support-for-php-5-2-in-my-wordpress-plugins/
-	 * @since 2.0
-	 */
-	function email_log_compatibility_notice() {
-		?>
-		<div class="error">
-			<p>
-				<?php
-				printf(
-					__( 'Email Log requires at least PHP 5.6 to function properly. Please upgrade PHP or use <a href="%s" target="_blank" rel="noopener">v1.9.1 of Email Log</a>.', 'email-log' ), // @codingStandardsIgnoreLine
-					'https://downloads.wordpress.org/plugin/email-log.1.9.1.zip'
-				);
-				?>
-			</p>
-		</div>
-		<?php
-	}
+define('EMAIL_LOG_FILE', __FILE__);
+define('EMAIL_LOG_URL', trailingslashit(plugins_url('', __FILE__)));
+define('EMAIL_LOG_PATH', trailingslashit(plugin_dir_path(__FILE__)));
+define('EMAIL_LOG_URI', trailingslashit(plugin_dir_url(__FILE__)));
 
-	add_action( 'admin_notices', 'email_log_compatibility_notice' );
+require_once dirname(__FILE__) . '/wf-flyout/wf-flyout.php';
 
-	/**
-	 * Deactivate Email Log.
-	 *
-	 * @since 2.0
-	 */
-	function email_log_deactivate() {
-		deactivate_plugins( plugin_basename( __FILE__ ) );
-	}
+function load_email_log($plugin_file)
+{
+    global $email_log;
 
-	add_action( 'admin_init', 'email_log_deactivate' );
+    $plugin_dir = plugin_dir_path($plugin_file);
 
-	return;
+    if (is_admin()) {
+      new wf_flyout(__FILE__);
+    }
+
+    // setup autoloader.
+    require_once 'include/EmailLogAutoloader.php';
+
+    $loader = new \EmailLog\EmailLogAutoloader();
+    $loader->add_namespace('EmailLog', $plugin_dir . 'include');
+    $loader->add_namespace('Sudar\\WPSystemInfo', $plugin_dir . 'vendor/sudar/wp-system-info/src/');
+
+    if (file_exists($plugin_dir . 'tests/')) {
+        // if tests are present, then add them.
+        $loader->add_namespace('EmailLog', $plugin_dir . 'tests/wp-tests');
+    }
+
+    $loader->add_file($plugin_dir . 'include/Util/helper.php');
+    $loader->add_file($plugin_dir . 'include/Addon/addon-helper.php');
+
+    $loader->register();
+
+    $email_log = new \EmailLog\Core\EmailLog($plugin_file, $loader, new \EmailLog\Core\DB\TableManager());
+
+    $email_log->add_loadie(new \EmailLog\Core\EmailLogger());
+
+    $email_log->add_loadie(new \EmailLog\Core\UI\UILoader(), true);
+
+    $email_log->add_loadie(new \EmailLog\Core\Request\NonceChecker());
+    $email_log->add_loadie(new \EmailLog\Core\Request\LogListAction());
+
+    $capability_giver = new \EmailLog\Core\AdminCapabilityGiver();
+    $email_log->add_loadie($capability_giver);
+
+    // `register_activation_hook` can't be called from inside any hook.
+    register_activation_hook($plugin_file, array($email_log->table_manager, 'on_activate'));
+    register_activation_hook($plugin_file, array($capability_giver, 'add_cap_to_admin'));
+
+    // Ideally the plugin should be loaded in a later event like `init` or `wp_loaded`.
+    // But some plugins like EDD are sending emails in `init` event itself,
+    // which won't be logged if the plugin is loaded in `wp_loaded` or `init`.
+    add_action('plugins_loaded', array($email_log, 'load'), 101);
 }
 
-// PHP is at least 5.6, so we can safely include namespace code.
-require_once 'load-email-log.php';
-load_email_log( __FILE__ );
+function email_log_plugin_version()
+{
+    $plugin_data = get_file_data(__FILE__, array('version' => 'Version'), 'plugin');
 
-// Fix compatibility issues with wpmandrill plugin.
-require_once plugin_dir_path( __FILE__ ) . 'include/compatibility/wpmandrill.php';
+    return $plugin_data['version'];
+} // get_plugin_version
+
+/**
+ * Return the global instance of Email Log plugin.
+ * Eventually the EmailLog class might become singleton.
+ *
+ * @since 2.0
+ *
+ * @global \EmailLog\Core\EmailLog $email_log
+ *
+ * @return \EmailLog\Core\EmailLog
+ */
+function email_log()
+{
+    global $email_log;
+    return $email_log;
+}
+
+load_email_log(__FILE__);

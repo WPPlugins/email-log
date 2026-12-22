@@ -130,9 +130,7 @@ function checked_array( $values, $current ) {
  * @return string Failure icon markup.
  */
 function get_failure_icon() {
-	return <<<EOT
-<span class="dashicons dashicons-dismiss"></span>
-EOT;
+	return '<span class="dashicons dashicons-dismiss"></span>';
 }
 
 /**
@@ -143,9 +141,7 @@ EOT;
  * @return string Success icon markup.
  */
 function get_success_icon() {
-	return <<<EOT
-<span class="dashicons dashicons-yes-alt"></span>
-EOT;
+	return '<span class="dashicons dashicons-yes-alt"></span>';
 
 }
 
@@ -346,7 +342,6 @@ function get_column_label_map() {
 		'message'     => __( 'Message', 'email-log' ),
 		'attachments' => __( 'Attachment', 'email-log' ),
 		'sent_date'   => __( 'Sent at', 'email-log' ),
-		'from'        => __( 'From', 'email-log' ),
 		'cc'          => __( 'CC', 'email-log' ),
 		'bcc'         => __( 'BCC', 'email-log' ),
 		'reply_to'    => __( 'Reply To', 'email-log' ),
